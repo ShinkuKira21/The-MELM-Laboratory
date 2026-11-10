@@ -1,0 +1,122 @@
+{
+  "model": {
+    "repo": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "dtype": "float32"
+  },
+  "data": {
+    "n_seq": 256,
+    "seq_len": 512,
+    "seed": 20261110,
+    "subsets": [
+      "score_0",
+      "score_1",
+      "score_2",
+      "score_3",
+      "score_4",
+      "eval",
+      "ref"
+    ]
+  },
+  "corpora": {
+    "python": {
+      "kind": "code_search_net",
+      "repo": "code-search-net/code_search_net",
+      "config": "python",
+      "revision": "bd0cf261e357a3eb5c8fba490d23ec1a1cd59555",
+      "max_stream_docs": 60000,
+      "max_docs_per_group": 20,
+      "min_chars": 200,
+      "max_doc_tokens": 2048
+    },
+    "javascript": {
+      "kind": "code_search_net",
+      "repo": "code-search-net/code_search_net",
+      "config": "javascript",
+      "revision": "bd0cf261e357a3eb5c8fba490d23ec1a1cd59555",
+      "max_stream_docs": 60000,
+      "max_docs_per_group": 20,
+      "min_chars": 200,
+      "max_doc_tokens": 2048
+    },
+    "biomed": {
+      "kind": "pubmedqa",
+      "repo": "qiaojin/PubMedQA",
+      "config": "pqa_unlabeled",
+      "revision": "9001f2853fb87cab8d220904e0de81ac6973b318",
+      "max_stream_docs": 15000,
+      "max_docs_per_group": 1,
+      "min_chars": 200,
+      "max_doc_tokens": 2048
+    },
+    "maths": {
+      "kind": "hendrycks_math",
+      "repo": "EleutherAI/hendrycks_math",
+      "config": "all-seven-subjects",
+      "revision": "21a5633873b6a120296cce3e2df9d5550074f4a3",
+      "max_stream_docs": 7500,
+      "max_docs_per_group": 1,
+      "min_chars": 200,
+      "max_doc_tokens": 2048
+    },
+    "wiki": {
+      "kind": "wikitext",
+      "repo": "Salesforce/wikitext",
+      "config": "wikitext-103-raw-v1",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "max_stream_docs": 4000,
+      "max_docs_per_group": 1,
+      "min_chars": 2000,
+      "max_doc_tokens": 2048
+    }
+  },
+  "run": {
+    "seed": 20261110,
+    "vram_cap_gib": 10.0,
+    "min_device_gib": 15.0,
+    "top_fracs": [
+      0.1,
+      0.25,
+      0.5
+    ],
+    "far_pairs": [
+      [
+        "python",
+        "biomed"
+      ],
+      [
+        "python",
+        "maths"
+      ],
+      [
+        "biomed",
+        "maths"
+      ]
+    ],
+    "near_pair": [
+      "python",
+      "javascript"
+    ],
+    "general": "wiki",
+    "validation_units": {
+      "top": 100,
+      "random": 100
+    },
+    "score_batch_size": 1,
+    "forward_batch_size": 4,
+    "forward_amp_bf16": true,
+    "eval_n_seq": 128,
+    "validation_n_seq": 16
+  },
+  "criteria": {
+    "scorer_min_spearman": 0.7,
+    "falsify_dsi_below": 0.1,
+    "pass_dsi_at_least": 0.2,
+    "pass_dsi_frac": 0.25,
+    "pass_far_pairs_needed": 2,
+    "shuffle_downgrade_ratio": 0.8,
+    "pass_functional_rel_gain": 0.1,
+    "functional_noise_margin": 0.02,
+    "rerun_min_jaccard": 0.99
+  }
+}
