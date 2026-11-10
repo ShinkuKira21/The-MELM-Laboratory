@@ -54,6 +54,17 @@ Full revisions, document IDs and tensor hashes are in `config.json` and `artifac
 
 **0b — functional check (runtime masking).** Keep the top fraction of units by one corpus's mean score, replace all other units by their reference mean, and measure loss on 128 held-out sequences of every corpus. Keep-by rows: the five corpora plus a random control. All unit types at 10/25/50%; MLP-only at 25%.
 
+### Functional gain: exact definition
+One number per far-pair domain *c* (python, biomed, maths) and kept fraction *f* (0.10, 0.25, 0.50), nine in total:
+
+gain(c, f) = (L_wiki(c, f) - L_c(c, f)) / L_wiki(c, f)
+
+- L_k(c, f) is the loss on the first 128 sequences of corpus *c*'s `eval` subset when, in every site, the top fraction *f* of units by corpus *k*'s mean Taylor score (mean over its five `score_*` subsets) is kept and all other units are replaced by their reference mean. All three unit types are masked together (scope "all").
+- Loss is next-token cross-entropy in nats, averaged over the tokens of a sequence, then over sequences.
+- gain = 0.10 means the domain-scored keep set gives 10% lower loss than the wiki-scored keep set of the same size. Positive favours domain scoring.
+- Falsified if all nine gains are <= 0.02. The functional pass condition is any gain >= 0.10 among the six at *f* = 0.25 or 0.50.
+- The MLP-only rows and the random keep set are descriptive and enter no criterion.
+
 ## Controls
 | Control | Purpose |
 |---|---|
@@ -127,20 +138,24 @@ Scoring is resumable (finished subsets are skipped).
 6. Maths uses MATH only (GSM8K dropped for homogeneity).
 
 ## Known risks
-- The container has exited with code 137 twice while idle; a long run can be interrupted. Scoring resumes; validation and 0b restart from the beginning.
+- The container has exited with code 137 twice while idle; a long run can be interrupted. All stages now resume from checkpoints (see below).
 - MLP neurons hold only 35% of this model's parameters, so even perfect MLP-neuron specificity bounds any later memory saving.
 - Sequences are packed documents, so some sequences start mid-document.
 - The pipeline was smoke-tested end to end on random tokens only.
 
+## Crash safety and freeze (added before the measurement, 10 Nov 2026)
+These are engineering changes only; no scientific definition changed from commit `fdc8435`.
+- **Atomic writes:** every result file is written to a temporary name, synced, then renamed, so an existing file is always complete.
+- **Scoring:** one file per subset (about 12 minutes of work); finished subsets are skipped on restart.
+- **Scorer validation:** the units and their estimates are fixed and saved before any ablation; the result is saved after every unit and resumes from there.
+- **0b masking:** saved after every grid row; finished rows are skipped.
+- **Freeze:** the first script to run writes `artifacts/run/freeze.json` with sha256 hashes of `config.json` (datasets, seeds, thresholds), `common.py`, `score.py`, `mask_eval.py`, the five token tensors, the model manifest, the weight fingerprint and the installed package list. Every later invocation recomputes them and refuses to run on any difference.
+- **Driver:** `run_step0.sh` runs the stages in order inside the container and retries a stage (restarting the container with `docker start` if it has exited). It never rebuilds or reconfigures the container.
+- A kill -9 during scoring, validation and masking was tested on smoke data; the resumed outputs were compared with an uninterrupted run.
+
 ## How to run (after approval)
-From `experiment/`:
+From the repository root (the driver calls the container itself):
 
 ```bash
-source ROCm_Setup/run-rocm.sh
-cd Scalpel-Method/step0-overlap
-rocm-python score.py
-rocm-python score.py --tag rerun --subsets score_0 --no-shuffle
-rocm-python score.py --validate
-rocm-python mask_eval.py
-rocm-python analyze.py --rerun-tag rerun
+bash experiment/Scalpel-Method/step0-overlap/run_step0.sh
 ```

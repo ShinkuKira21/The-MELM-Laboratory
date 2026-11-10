@@ -18,6 +18,80 @@ def load_config():
     return json.loads((HERE / "config.json").read_text())
 
 
+# ----------------------------------------------------------------------------
+# Crash safety and freezing. The container has been killed (exit 137) before, so
+# every result file is written to a temporary name, synced, then renamed: a file
+# that exists is always complete. The first measurement script to run writes
+# freeze.json; every later invocation must match it or it refuses to run.
+# ----------------------------------------------------------------------------
+FROZEN_FILES = ("config.json", "common.py", "score.py", "mask_eval.py")
+FREEZE_MISMATCH_EXIT = 3
+
+
+def _replace_synced(tmp, path):
+    with open(tmp, "rb") as f:
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def atomic_save(obj, path):
+    tmp = Path(str(path) + ".tmp")
+    torch.save(obj, tmp)
+    _replace_synced(tmp, path)
+
+
+def atomic_json(obj, path):
+    tmp = Path(str(path) + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=1))
+    _replace_synced(tmp, path)
+
+
+def _sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def freeze_state(cfg, smoke=False):
+    """Everything the measurement depends on: code, config (datasets, seeds,
+    thresholds), token tensors, model files and installed package versions."""
+    from importlib import metadata
+    pk = sorted({f"{d.metadata['Name']}=={d.version}" for d in metadata.distributions()})
+    st = {"files": {f: _sha(HERE / f) for f in FROZEN_FILES},
+          "packages_sha256": hashlib.sha256("\n".join(pk).encode()).hexdigest(),
+          "packages": pk,
+          "model_manifest_sha256": _sha(HERE / "artifacts" / "model_manifest.json")}
+    if not smoke:
+        st["data"] = {c: _sha(HERE / "artifacts" / "data" / f"{c}.pt") for c in cfg["corpora"]}
+    return st
+
+
+def check_freeze(cfg, root, smoke=False, weights_sha256=None):
+    """Create freeze.json on first use; afterwards abort on any difference."""
+    import sys
+    now = freeze_state(cfg, smoke)
+    now["weights_sha256"] = weights_sha256
+    p = root / "freeze.json"
+    if not p.exists():
+        atomic_json(now, p)
+        return now
+    old = json.loads(p.read_text())
+    diff = [k for k in now if k != "packages" and now[k] != old.get(k)]
+    if diff:
+        print(f"FREEZE MISMATCH in {diff}: inputs changed since the run started. Refusing to continue.",
+              file=sys.stderr, flush=True)
+        sys.exit(FREEZE_MISMATCH_EXIT)
+    return old
+
+
+def log_event(root, **kw):
+    """Append one timestamped line to progress.jsonl (flushed and synced)."""
+    import time
+    kw["time"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    with open(root / "progress.jsonl", "a") as f:
+        f.write(json.dumps(kw) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
 def snapshot_path(cfg):
     from huggingface_hub import snapshot_download
     m = cfg["model"]

@@ -9,6 +9,14 @@ over sites of one kind (sum of intersections / sum of unions).
   J_cross(a,b) mean over all subset pairs across corpora a and b
   DSI(a,b)   = 1 - J_cross / sqrt(J_within(a) * J_within(b))
 Random sets of fraction f have expected Jaccard f / (2 - f).
+
+Functional gain (0b), one number per far-pair domain c and kept fraction f:
+  gain(c, f) = (L_wiki(c, f) - L_c(c, f)) / L_wiki(c, f)
+where L_k(c, f) is the loss on corpus c's held-out sequences when the top
+fraction f of every unit type (scope "all") is kept by corpus k's mean Taylor
+score and the rest is mean-ablated. Loss is next-token cross-entropy in nats.
+gain = 0.10 means the domain-scored keep set has 10% lower loss than the
+wiki-scored keep set of the same size. Positive favours domain scoring.
 """
 import argparse
 import itertools
@@ -153,7 +161,9 @@ def main():
         V["pass_functional"] = any(g >= crit["pass_functional_rel_gain"] for k, g in gains.items()
                                    if float(k.split("@")[1]) in (0.25, 0.5))
     A["verdict"] = V
-    (root / "analysis.json").write_text(json.dumps(A, indent=1))
+    if "rerun_min_jaccard" in A:
+        V["rerun_reproducible"] = A["rerun_min_jaccard"] >= crit["rerun_min_jaccard"]
+    C.atomic_json(A, root / "analysis.json")
     print(json.dumps(V, indent=1))
 
 
