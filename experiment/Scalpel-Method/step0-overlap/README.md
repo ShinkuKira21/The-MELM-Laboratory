@@ -14,9 +14,11 @@ until the protocol is approved.
 | `prepare_data.py` | build disjoint token subsets + manifests | run |
 | `preflight.py` | device, load, GPU/CPU gradient agreement, masking sanity, memory | run, no blockers |
 | `perf_probe.py` | speed/memory for candidate run shapes | run |
-| `score.py` | 0a scores, shuffled controls, scorer validation | smoke-tested on random tokens only |
-| `mask_eval.py` | 0b functional cross-evaluation with runtime masking | smoke-tested on random tokens only |
-| `analyze.py` | overlap metrics, bootstrap CIs, criteria verdict | smoke-tested on random tokens only |
+| `score.py` | 0a scores, shuffled controls, scorer validation | run 10–11 Nov 2026 |
+| `mask_eval.py` | 0b functional cross-evaluation with runtime masking | run 11 Nov 2026 |
+| `analyze.py` | overlap metrics, bootstrap CIs, criteria verdict | run 11 Nov 2026 |
+| `run_step0.sh` | host-side driver: runs the stages in the container, retries, resumes | used for the run |
+| `results/step0-run-2026-11-10/` | tracked copies of the run's JSON outputs and freeze record | see `documentation/scalpel-feasibility/05-step0-results.md` |
 
 All outputs go to `artifacts/` (git-ignored): `data/`, `preflight/`, `smoke/`, `run/`.
 Files there are written by the container as root.

@@ -1,6 +1,6 @@
 # 04 — Step 0 Protocol: Is There Domain Structure to Extract?
 
-**Status:** protocol and preflight complete. **The measurement has not been run** and needs separate approval.
+**Status:** measurement run 10–11 Nov 2026 under commit `480553b`. Results and verdict: `05-step0-results.md` (formal outcome: inconclusive, scorer-validation gate failed on python; vocabulary downgrade triggered).
 Code: `experiment/Scalpel-Method/step0-overlap/`. Outputs: `artifacts/` inside that folder (git-ignored).
 
 ## Question

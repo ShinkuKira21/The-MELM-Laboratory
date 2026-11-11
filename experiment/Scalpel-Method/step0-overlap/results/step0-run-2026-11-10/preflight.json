@@ -1,0 +1,101 @@
+{
+ "blockers": [],
+ "versions": {
+  "python": "3.12.3",
+  "torch": "2.13.0+rocm7.1",
+  "transformers": "5.22.2",
+  "datasets": "5.2.0",
+  "numpy": "2.5.4",
+  "huggingface_hub": "2.4.0",
+  "hip": "7.1.52802"
+ },
+ "device": {
+  "name": "AMD Radeon Graphics",
+  "count": 1,
+  "total_gib": 15.92,
+  "cap_gib": 10.0,
+  "sysfs_used_before_gib": 0.13
+ },
+ "model": {
+  "class": "Qwen3_5ForCausalLM",
+  "load_s": 2.0,
+  "params": 752393024,
+  "trainable_params": 0,
+  "units": {
+   "lhead": {
+    "sites": 18,
+    "units": 288,
+    "units_per_site": 16,
+    "features_per_unit": 128
+   },
+   "mlp": {
+    "sites": 24,
+    "units": 86016,
+    "units_per_site": 3584,
+    "features_per_unit": 1
+   },
+   "head": {
+    "sites": 6,
+    "units": 48,
+    "units_per_site": 8,
+    "features_per_unit": 256
+   }
+  },
+  "fingerprint_before": "7d850216edf65a02d51ee47c853b399591328d6bb3f606254d4b80abc305df4d",
+  "fingerprint_after": "7d850216edf65a02d51ee47c853b399591328d6bb3f606254d4b80abc305df4d",
+  "weights_unchanged": true
+ },
+ "data": "prepared",
+ "gradient_agreement": {
+  "loss_cpu": [
+   2.0744729042053223,
+   2.627565383911133
+  ],
+  "loss_gpu": [
+   2.0745036602020264,
+   2.6276042461395264
+  ],
+  "loss_max_abs_diff": 3.886222839355469e-05,
+  "score_pearson": 0.9999999708343097,
+  "score_spearman": 0.9999999447898742,
+  "score_rel_l2_err": 0.00024453381774947047,
+  "top25_jaccard_cpu_gpu": 0.9996294924045943,
+  "means_max_abs_diff": 1.2814998626708984e-06,
+  "gpu_repeat_max_abs_diff": 0.0,
+  "gpu_repeat_top25_jaccard": 1.0
+ },
+ "masker": {
+  "loss_unmasked": 1.4803118705749512,
+  "loss_keep_all": 1.4803118705749512,
+  "loss_keep_none": 11.693291664123535
+ },
+ "perf": {
+  "batch_4": {
+   "seq_len": 512,
+   "score_oom_at_cap": true,
+   "forward_s_per_seq": 0.942,
+   "forward_peak_alloc_gib": 9.76,
+   "forward_peak_reserved_gib": 9.95,
+   "forward_sysfs_used_gib": 10.67
+  },
+  "batch_2": {
+   "seq_len": 512,
+   "score_oom_at_cap": true,
+   "forward_s_per_seq": 1.293,
+   "forward_peak_alloc_gib": 9.63,
+   "forward_peak_reserved_gib": 9.92,
+   "forward_sysfs_used_gib": 7.65
+  },
+  "batch_1": {
+   "seq_len": 512,
+   "score_s_per_seq": 2.7,
+   "score_peak_alloc_gib": 7.72,
+   "score_peak_reserved_gib": 7.84,
+   "score_sysfs_used_gib": 6.65,
+   "forward_s_per_seq": 1.776,
+   "forward_peak_alloc_gib": 4.23,
+   "forward_peak_reserved_gib": 5.78,
+   "forward_sysfs_used_gib": 6.5
+  }
+ }
+}
