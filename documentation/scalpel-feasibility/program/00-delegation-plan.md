@@ -42,3 +42,5 @@ Each worker produces one findings document (path in its handoff) with: question,
 - [worker-C-architectural-fallbacks.md](worker-C-architectural-fallbacks.md)
 - [review-01-workers-A-C.md](review-01-workers-A-C.md) — Lead review of A and C
 - [review-02-worker-B.md](review-02-worker-B.md) — Lead review of B
+- [external-D-chatgpt-non-taylor-assessment.md](external-D-chatgpt-non-taylor-assessment.md) — external lane D, verbatim record
+- [synthesis-01-lanes-A-B-C-D.md](synthesis-01-lanes-A-B-C-D.md) — cross-lane synthesis and proposed next decision
