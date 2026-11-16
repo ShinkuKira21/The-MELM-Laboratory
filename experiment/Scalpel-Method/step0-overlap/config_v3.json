@@ -1,0 +1,31 @@
+{
+  "version": "step0-v3",
+  "proposal": "documentation/scalpel-feasibility/08-step0-v3-proposal.md",
+  "v1_root": "artifacts/run",
+  "v2_root": "artifacts/run_v2",
+  "predictor": "production_score: mean Taylor (mean_seq |s|) over the five score_* subsets, summed over the units of a group; unsigned; no re-scoring",
+  "group_test": {
+    "corpora": ["wiki", "python", "biomed"],
+    "subset": "eval",
+    "seq_range": [128, 152],
+    "bands": [0.0, 0.001, 0.01, 0.05, 0.25, 0.5, 1.0],
+    "groups_per_band": 8,
+    "group_size": 64,
+    "seed_offset": 1,
+    "unit_kind": "mlp",
+    "secondary": {
+      "status": "preregistered diagnostic; reported, never gated; status fixed before execution",
+      "group_size": 512,
+      "windows": [0.0, 0.01, 0.05, 0.25, 0.5, 0.75, 1.0],
+      "groups_per_window": 2
+    },
+    "smoke": {"seq_range": [4, 8], "groups_per_band": 1, "group_size": 8, "secondary_group_size": 16, "groups_per_window": 1}
+  },
+  "vocab": {"fracs": [0.25, 0.5], "scopes": ["all", "mlp"], "eval_n_seq": 128, "eval_on": ["own", "wiki"]},
+  "criteria": {
+    "v2p_min_spearman": 0.8,
+    "c2_vocab_only_ratio": 0.98,
+    "c2_computation_ratio": 0.9,
+    "c2_domains_needed": 2
+  }
+}
