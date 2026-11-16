@@ -15,6 +15,7 @@ Standing constraints for everyone: no GPU runs, training, pruning, weight modifi
 | Experiment Lead | `wf-1-fable-scapel` | main checkout | Fable 5.1 | active (coordination only) |
 | Worker A — Taylor Scoring | `research/taylor-analysis` | `../MELM-worktrees/taylor-analysis` | Fable 5.2, low effort | prepared, **not activated** |
 | Worker B — Scalpel Alternatives | `research/scalpel-alternatives` | `../MELM-worktrees/scalpel-alternatives` | Opus, high effort | prepared, **idle until activated** |
+| Worker C — Architectural Fallbacks | `research/architectural-fallbacks` | `../MELM-worktrees/architectural-fallbacks` | Fable 5.2, low effort | activated 16 Nov 2026 |
 
 Both worker branches are cut from the same baseline commit (recorded in the handoff documents). Rules:
 - A worker commits only to its own branch and writes only inside `documentation/scalpel-feasibility/program/` (its own files) and, for CPU analysis scripts, `experiment/Scalpel-Method/analysis/<lane>/`.
@@ -23,7 +24,7 @@ Both worker branches are cut from the same baseline commit (recorded in the hand
 - Workers may read all tracked files and the untracked `artifacts/` of the main checkout read-only (root-owned, produced in the container). They do not write there.
 
 ## Contamination control
-- Worker A explains *why* Taylor failed. Worker B designs *what else* could work. Neither reads the other's findings until the Lead has reviewed both and decides what, if anything, to share. The Lead's handoffs give each worker only the frozen records (01–09), not the other's working notes.
+- Worker A explains *why* Taylor failed. Worker B designs *what else* could discover components in the weights. Worker C assesses architectural pathways that do not depend on finding such components. No worker reads another's findings until the Lead has reviewed both and decides what, if anything, to share. The Lead's handoffs give each worker only the frozen records (01–09), not the other's working notes.
 - Evidence used for any future validation gate (fresh sequences, fresh groups) is reserved by the Lead and not used in exploratory analysis. Specifically: `eval` sequences 152–255 of every corpus are **reserved** and must not be read by any worker analysis. Sequences already used: `score_*` (scoring), `eval[:128]` (masking), `eval[128:152]` (v3), `ref` (means).
 - Any worker observation that suggests a threshold, predictor or design choice is labelled *post hoc* in the findings document and is not carried into a gate without a fresh test.
 
@@ -38,3 +39,4 @@ Each worker produces one findings document (path in its handoff) with: question,
 ## Handoffs
 - [worker-A-taylor-analysis.md](worker-A-taylor-analysis.md)
 - [worker-B-scalpel-alternatives.md](worker-B-scalpel-alternatives.md)
+- [worker-C-architectural-fallbacks.md](worker-C-architectural-fallbacks.md)
