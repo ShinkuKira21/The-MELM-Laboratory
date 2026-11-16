@@ -50,12 +50,15 @@ def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def freeze_state(cfg, smoke=False):
+def freeze_state(cfg, smoke=False, extra_files=(), extra_inputs=()):
     """Everything the measurement depends on: code, config (datasets, seeds,
-    thresholds), token tensors, model files and installed package versions."""
+    thresholds), token tensors, model files and installed package versions.
+    extra_files: more source files (relative to HERE); extra_inputs: absolute
+    paths of earlier-run artifacts a later protocol version consumes."""
     from importlib import metadata
     pk = sorted({f"{d.metadata['Name']}=={d.version}" for d in metadata.distributions()})
-    st = {"files": {f: _sha(HERE / f) for f in FROZEN_FILES},
+    st = {"files": {f: _sha(HERE / f) for f in (*FROZEN_FILES, *extra_files)},
+          "inputs": {str(Path(p).relative_to(HERE)): _sha(p) for p in extra_inputs},
           "packages_sha256": hashlib.sha256("\n".join(pk).encode()).hexdigest(),
           "packages": pk,
           "model_manifest_sha256": _sha(HERE / "artifacts" / "model_manifest.json")}
@@ -64,10 +67,10 @@ def freeze_state(cfg, smoke=False):
     return st
 
 
-def check_freeze(cfg, root, smoke=False, weights_sha256=None):
+def check_freeze(cfg, root, smoke=False, weights_sha256=None, extra_files=(), extra_inputs=()):
     """Create freeze.json on first use; afterwards abort on any difference."""
     import sys
-    now = freeze_state(cfg, smoke)
+    now = freeze_state(cfg, smoke, extra_files, extra_inputs)
     now["weights_sha256"] = weights_sha256
     p = root / "freeze.json"
     if not p.exists():
@@ -228,6 +231,20 @@ def eval_loss(model, data, batch_size, device, amp=False):
         tot += ce.view(ids.shape[0], -1).mean(1).sum().item()
         n += ids.shape[0]
     return tot / n
+
+
+@torch.no_grad()
+def eval_seq_losses(model, data, batch_size, device, amp=False):
+    """Per-sequence loss over a [N,T] token tensor, returned as a CPU tensor [N]."""
+    out = []
+    for i in range(0, data.shape[0], batch_size):
+        ids = data[i:i + batch_size].to(device)
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
+            logits = model(input_ids=ids).logits.float()
+        ce = torch.nn.functional.cross_entropy(
+            logits[:, :-1].reshape(-1, logits.shape[-1]), ids[:, 1:].reshape(-1), reduction="none")
+        out.append(ce.view(ids.shape[0], -1).mean(1).cpu())
+    return torch.cat(out)
 
 
 @torch.no_grad()

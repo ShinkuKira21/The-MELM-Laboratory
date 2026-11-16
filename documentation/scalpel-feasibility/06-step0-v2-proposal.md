@@ -33,13 +33,13 @@ Principle: validate the quantity that is consumed (set membership and group effe
 
 ### V1 — Stratified per-unit test with a reliability ceiling
 - Corpora: wiki and python (as v1), `score_0` sequences 0–23 (24 sequences, fp32, forward batch 4).
-- Units: 150 per corpus, 25 from each of six scorer-rank bands of the **MLP** population (top 0.1%, 0.1–1%, 1–5%, 5–25%, 25–50%, 50–100%), sampled with the run seed. Bands are fixed by the scorer before any ablation.
+- Units: 150 per corpus, 25 from each of six scorer-rank bands of the **MLP** population (top 0.1%, 0.1–1%, 1–5%, 5–25%, 25–50%, 50–100%), sampled with the run seed. Bands are ranked by the production score (mean Taylor score over the five v1 subsets) and fixed before any ablation. The *prediction* correlated with the true effect is the signed first-order estimate computed on the same 24 sequences that are ablated.
 - For each unit, save the per-sequence loss change (not only the mean).
 - Statistics, all on the full 150: Spearman(predicted, true); split-half reliability of the true effect (sequences 0–11 vs 12–23, Spearman-Brown corrected), which is the ceiling any predictor can reach on this sample; disattenuated Spearman = r / sqrt(reliability). Per-band Spearman reported as diagnostics only.
 - The old top-100 vs random-100 statistic is also recomputed on the overlapping units for continuity, not for gating.
 
 ### V2 — Group-effect test (what set selection relies on)
-- Same corpora and sequences. 40 groups per corpus of 64 MLP units each, drawn within single layers from the same six bands (groups span bands so that predicted effects range over two orders of magnitude). Predicted group effect = sum of signed first-order estimates; true = measured loss change when the whole group is mean-ablated together.
+- Same corpora and sequences. 40 groups per corpus of 64 MLP units each; group *j* is drawn from band *j* mod 6 of the pooled MLP population (so groups span bands and predicted effects range over orders of magnitude; a group may span layers, since the top band holds only 86 units in total). *Changed from "within single layers" before execution, for that reason.* Predicted group effect = sum of signed first-order estimates; true = measured loss change when the whole group is mean-ablated together.
 - Statistics: Spearman(predicted, true) over 40 groups; monotonicity check: every top-band group must have a larger true effect than every bottom-band group; interaction ratio = true / predicted per group (reported; it measures how non-additive units are).
 
 ### V3 — Set-selection test (CPU only, reuses the 0b grid)
