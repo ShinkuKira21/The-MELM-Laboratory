@@ -1,6 +1,6 @@
 # 06 — Step 0 v2 Proposal: Revised Validation and Vocabulary Control
 
-**Status: proposal for review. Nothing in it has been executed.** The v1 protocol (`04`) and its verdict (`05`, inconclusive) are unchanged; this is a separate version. The diagnostics below ran on CPU over existing artifacts only; they are post-hoc and are used to design v2, not to re-score v1.
+**Status: approved and executed 16 Nov 2026 (commit `f90f77c`); outcome in `07-step0-v2-results.md` (stop condition 2: scorer rejected; C2 not run).** Original wording follows. The v1 protocol (`04`) and its verdict (`05`, inconclusive) are unchanged; this is a separate version. The diagnostics below ran on CPU over existing artifacts only; they are post-hoc and are used to design v2, not to re-score v1.
 
 Goal: decide, with about 3 GPU-hours and no training, whether the Taylor scorer can be trusted for unit-set selection and whether the domain structure it finds is computation or vocabulary.
 
