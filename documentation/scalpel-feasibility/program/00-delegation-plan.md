@@ -13,9 +13,9 @@ Standing constraints for everyone: no GPU runs, training, pruning, weight modifi
 | Lane | Branch | Worktree | Model | Status |
 |---|---|---|---|---|
 | Experiment Lead | `wf-1-fable-scapel` | main checkout | Fable 5.1 | active (coordination only) |
-| Worker A — Taylor Scoring | `research/taylor-analysis` | `../MELM-worktrees/taylor-analysis` | Fable 5.2, low effort | prepared, **not activated** |
+| Worker A — Taylor Scoring | `research/taylor-analysis` | `../MELM-worktrees/taylor-analysis` | Fable 5.2, low effort | complete: `81696e2`, reviewed in `review-01` |
 | Worker B — Scalpel Alternatives | `research/scalpel-alternatives` | `../MELM-worktrees/scalpel-alternatives` | Opus, high effort | prepared, **idle until activated** |
-| Worker C — Architectural Fallbacks | `research/architectural-fallbacks` | `../MELM-worktrees/architectural-fallbacks` | Fable 5.2, low effort | activated 16 Nov 2026 |
+| Worker C — Architectural Fallbacks | `research/architectural-fallbacks` | `../MELM-worktrees/architectural-fallbacks` | Fable 5.2, low effort | complete: `1c459d1`, reviewed in `review-01` |
 
 Both worker branches are cut from the same baseline commit (recorded in the handoff documents). Rules:
 - A worker commits only to its own branch and writes only inside `documentation/scalpel-feasibility/program/` (its own files) and, for CPU analysis scripts, `experiment/Scalpel-Method/analysis/<lane>/`.
@@ -40,3 +40,4 @@ Each worker produces one findings document (path in its handoff) with: question,
 - [worker-A-taylor-analysis.md](worker-A-taylor-analysis.md)
 - [worker-B-scalpel-alternatives.md](worker-B-scalpel-alternatives.md)
 - [worker-C-architectural-fallbacks.md](worker-C-architectural-fallbacks.md)
+- [review-01-workers-A-C.md](review-01-workers-A-C.md) — Lead review of A and C
