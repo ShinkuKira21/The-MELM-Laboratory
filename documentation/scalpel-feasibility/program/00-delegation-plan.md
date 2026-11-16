@@ -14,7 +14,7 @@ Standing constraints for everyone: no GPU runs, training, pruning, weight modifi
 |---|---|---|---|---|
 | Experiment Lead | `wf-1-fable-scapel` | main checkout | Fable 5.1 | active (coordination only) |
 | Worker A — Taylor Scoring | `research/taylor-analysis` | `../MELM-worktrees/taylor-analysis` | Fable 5.2, low effort | complete: `81696e2`, reviewed in `review-01` |
-| Worker B — Scalpel Alternatives | `research/scalpel-alternatives` | `../MELM-worktrees/scalpel-alternatives` | Opus, high effort | prepared, **idle until activated** |
+| Worker B — Scalpel Alternatives | `research/scalpel-alternatives` | `../MELM-worktrees/scalpel-alternatives` | Opus, high effort | complete: `5d8c75c`, reviewed in `review-02` |
 | Worker C — Architectural Fallbacks | `research/architectural-fallbacks` | `../MELM-worktrees/architectural-fallbacks` | Fable 5.2, low effort | complete: `1c459d1`, reviewed in `review-01` |
 
 Both worker branches are cut from the same baseline commit (recorded in the handoff documents). Rules:
@@ -41,3 +41,4 @@ Each worker produces one findings document (path in its handoff) with: question,
 - [worker-B-scalpel-alternatives.md](worker-B-scalpel-alternatives.md)
 - [worker-C-architectural-fallbacks.md](worker-C-architectural-fallbacks.md)
 - [review-01-workers-A-C.md](review-01-workers-A-C.md) — Lead review of A and C
+- [review-02-worker-B.md](review-02-worker-B.md) — Lead review of B
