@@ -33,3 +33,6 @@ Extract **independently loadable, domain-specific modules of approximately 128 M
 
 ## Notes for independent reviewers (Fable 5.2, GPT-6 Astra)
 These documents preserve one assessor's reasoning. Reviewers should re-check the primary sources in the evidence register and are not expected to reach the same conclusions.
+- [10-fresh-data-sampling-protocol.md](10-fresh-data-sampling-protocol.md) — frozen fresh-data draw protocol (not executed).
+- [11-step0.5-structural-protocol.md](11-step0.5-structural-protocol.md) — Step 0.5 structural feasibility protocol (documentation only; not authorized for execution).
+- [program/](program/00-delegation-plan.md) — Experiment Lead programme: delegation plan, worker handoffs and findings reviews, synthesis.
