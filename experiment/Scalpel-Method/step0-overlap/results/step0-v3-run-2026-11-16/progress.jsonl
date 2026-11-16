@@ -1,0 +1,5 @@
+{"stage": "validate_v3", "event": "start", "time": "2026-11-16T21:35:39"}
+{"stage": "validate_v3", "event": "corpus_done", "corpus": "wiki", "time": "2026-11-16T22:01:38"}
+{"stage": "validate_v3", "event": "corpus_done", "corpus": "python", "time": "2026-11-16T22:29:25"}
+{"stage": "validate_v3", "event": "corpus_done", "corpus": "biomed", "time": "2026-11-16T22:54:32"}
+{"stage": "validate_v3", "event": "done", "time": "2026-11-16T22:54:34"}

@@ -1,6 +1,6 @@
 # 08 — Step 0 v3 Proposal: Group-Level Validation of the Production Score
 
-**Status: conditionally approved 16 Nov 2026 with the clarifications in §2a, all frozen before execution.** v1 (`04`/`05`) and v2 (`06`/`07`) are unchanged. v3 is a separate version with its own config, scripts and output directory.
+**Status: approved and executed 16 Nov 2026 (commit `9ed1491`); outcome in `09-step0-v3-results.md` (stop condition 1: V2′ failed on wiki, 0.799 < 0.80; Taylor family closed; C2 not run).** Clarifications in §2a were frozen before execution. v1 (`04`/`05`) and v2 (`06`/`07`) are unchanged. v3 is a separate version with its own config, scripts and output directory.
 
 Purpose: v2 rejected the *signed 24-sequence first-order sum* as a group predictor (stop condition 2). The score the method actually consumes for set selection is different: the unsigned production score (mean |Taylor| over 1,280 sequences), used only through per-layer top-fraction membership. v3 tests that predictor, fixed in advance, on groups and sequences that no previous version has touched. If it passes, C2 (the functional vocabulary test, unchanged from `06`) runs. If it fails, the Taylor family is closed for this model.
 

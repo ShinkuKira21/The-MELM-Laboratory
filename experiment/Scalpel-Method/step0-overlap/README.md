@@ -21,6 +21,8 @@ until the protocol is approved.
 | `results/step0-run-2026-11-10/` | tracked copies of the run's JSON outputs and freeze record | see `documentation/scalpel-feasibility/05-step0-results.md` |
 | `config_v2.json`, `validate_v2.py`, `mask_eval_v2.py`, `analyze_v2.py`, `run_step0_v2.sh` | Step 0 v2 (`06-step0-v2-proposal.md`): stratified/group scorer validation, functional vocabulary test | V1/V2 run 16 Nov 2026; C2 not run (scorer rejected) |
 | `results/step0-v2-run-2026-11-16/` | tracked copies of the v2 outputs | see `documentation/scalpel-feasibility/07-step0-v2-results.md` |
+| `config_v3.json`, `design_v3.py`, `validate_v3.py`, `mask_eval_v3.py`, `analyze_v3.py`, `run_step0_v3.sh` | Step 0 v3 (`08-step0-v3-proposal.md`): group-level test of the unsigned production score on frozen fresh groups | run 16 Nov 2026; gate failed on wiki (0.799 < 0.80); C2 not run |
+| `results/step0-v3-run-2026-11-16/` | tracked copies of the v3 outputs incl. frozen design | see `documentation/scalpel-feasibility/09-step0-v3-results.md` |
 
 All outputs go to `artifacts/` (git-ignored): `data/`, `preflight/`, `smoke/`, `run/`.
 Files there are written by the container as root.
