@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MELM Cache aligned native expert demand v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scenario",
+    "source",
+    "checkpoint",
+    "runtime",
+    "top_k",
+    "groups",
+    "demands"
+  ],
+  "properties": {
+    "schema": {
+      "const": "melm-cache.trace.v1"
+    },
+    "scenario": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "enum": [
+        "synthetic",
+        "native"
+      ]
+    },
+    "checkpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "top_k": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      },
+      "minItems": 1
+    },
+    "demands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/demand"
+      },
+      "minItems": 1
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      },
+      "minItems": 0
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/opportunity"
+      },
+      "minItems": 0
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "position"
+      ],
+      "properties": {
+        "request": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "layers",
+        "expert_count",
+        "slice_bytes",
+        "slot_bytes",
+        "slots"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "expert_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "slice_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "slot_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "slots": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "experts"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "experts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "demand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "microbatch",
+        "phase",
+        "layer",
+        "deadline_ns",
+        "routes"
+      ],
+      "properties": {
+        "microbatch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phase": {
+          "enum": [
+            "prefill",
+            "decode"
+          ]
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deadline_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/route"
+          },
+          "minItems": 1
+        },
+        "bypass": {
+          "type": "boolean"
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "kind",
+        "available_ns",
+        "values"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "kind": {
+          "enum": [
+            "token_ngram",
+            "ple_bucket",
+            "ple_row",
+            "ple_context",
+            "early_hidden",
+            "route_history"
+          ]
+        },
+        "available_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "layer": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "opportunity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "layer",
+        "at_ns"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "at_ns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
