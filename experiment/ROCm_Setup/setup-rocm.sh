@@ -41,7 +41,7 @@ docker run -d \
   --group-add=video \
   --group-add=render \
   --ipc=host \
-  -p 8888:8888 \
+  -p 127.0.0.1:8888:8888 \
   -p 127.0.0.1:8000:8000 \
   -v "$HOST_WORKSPACE":/workspace \
   -v "$PIP_CACHE_VOL":/root/.cache/pip \
@@ -172,6 +172,7 @@ pip install --prefer-binary --no-input --progress-bar off \
   sentencepiece \
   tokenizers \
   huggingface-hub \
+  datasets \
   python-dotenv \
   scipy \
   protobuf
@@ -230,35 +231,17 @@ pip install --prefer-binary --no-input --progress-bar off \
 "
 
 # ----------------------------------------
-# Temporary commands for this session
+# Temporary aliases (UNCHANGED STRUCTURE)
 # ----------------------------------------
 echo "🔧 Setting up temporary aliases for this session..."
 
-# Keep existing ROCm Python behavior for general scripts. The authenticated
-# AgentIShip API has a fixed non-root service identity requirement.
-unalias rocm-python 2>/dev/null || true
-rocm-python() {
-    local service_user=()
-    local arg
-    case "${1:-}" in
-        AgentIShip/agentiship.py|./AgentIShip/agentiship.py|/workspace/AgentIShip/agentiship.py)
-            for arg in "$@"; do
-                if [[ "$arg" == --serve ]]; then
-                    service_user=(-u ubuntu)
-                    break
-                fi
-            done
-            ;;
-    esac
-    docker exec -it "${service_user[@]}" -w /workspace "$CONTAINER_NAME" \
-        /opt/rocm-venv/bin/python_wrapper.sh "$@"
-}
+alias rocm-python="docker exec -it -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/python_wrapper.sh"
 alias rocm-jupyter="docker exec -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/python_wrapper.sh -m jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password=''"
 alias rocm-pip="docker exec -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/pip"
 alias rocm-bash="docker exec -it $CONTAINER_NAME bash"
 
 echo "✅ Aliases set:"
-type rocm-python >/dev/null 2>&1 && echo "  rocm-python ✓" || echo "  rocm-python ✗"
+alias rocm-python 2>/dev/null && echo "  rocm-python ✓" || echo "  rocm-python ✗"
 alias rocm-jupyter 2>/dev/null && echo "  rocm-jupyter ✓" || echo "  rocm-jupyter ✗"
 alias rocm-pip 2>/dev/null && echo "  rocm-pip ✓" || echo "  rocm-pip ✗"
 alias rocm-bash 2>/dev/null && echo "  rocm-bash ✓" || echo "  rocm-bash ✗"
@@ -334,5 +317,5 @@ echo "Installed LLM packages:"
 echo "  - PyTorch ROCm"
 echo "  - llama-cpp-python (ROCm/HIP with gfx1200 support)"
 echo "  - transformers, accelerate, bitsandbytes"
-echo "  - sentencepiece, tokenizers, huggingface-hub"
+echo "  - sentencepiece, tokenizers, huggingface-hub, datasets"
 echo ""
