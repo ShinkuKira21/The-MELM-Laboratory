@@ -31,14 +31,32 @@ fi
 # ----------------------------------------
 echo "🔧 Setting up temporary aliases for this session..."
 
-alias rocm-python="docker exec -it -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/python_wrapper.sh"
+# Keep existing ROCm Python behavior for general scripts. The authenticated
+# AgentIShip API has a fixed non-root service identity requirement.
+unalias rocm-python 2>/dev/null || true
+rocm-python() {
+    local service_user=()
+    local arg
+    case "${1:-}" in
+        AgentIShip/agentiship.py|./AgentIShip/agentiship.py|/workspace/AgentIShip/agentiship.py)
+            for arg in "$@"; do
+                if [[ "$arg" == --serve ]]; then
+                    service_user=(-u ubuntu)
+                    break
+                fi
+            done
+            ;;
+    esac
+    docker exec -it "${service_user[@]}" -w /workspace "$CONTAINER_NAME" \
+        /opt/rocm-venv/bin/python_wrapper.sh "$@"
+}
 alias rocm-jupyter="docker exec -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/python_wrapper.sh -m jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password=''"
 alias rocm-pip="docker exec -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/pip"
 alias rocm-bash="docker exec -it $CONTAINER_NAME bash"
 
 # Verify aliases
 echo "✅ Aliases set:"
-alias rocm-python 2>/dev/null && echo "  rocm-python ✓" || echo "  rocm-python ✗"
+type rocm-python >/dev/null 2>&1 && echo "  rocm-python ✓" || echo "  rocm-python ✗"
 alias rocm-jupyter 2>/dev/null && echo "  rocm-jupyter ✓" || echo "  rocm-jupyter ✗"
 alias rocm-pip 2>/dev/null && echo "  rocm-pip ✓" || echo "  rocm-pip ✗"
 alias rocm-bash 2>/dev/null && echo "  rocm-bash ✓" || echo "  rocm-bash ✗"
