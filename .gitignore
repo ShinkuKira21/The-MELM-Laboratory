@@ -13,3 +13,4 @@ __pycache__
 artifacts
 benchmarks
 data
+/experiment/ROCm_Setup/setup-rocm-v1.0.sh

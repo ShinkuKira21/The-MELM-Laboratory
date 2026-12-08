@@ -1,0 +1,152 @@
+{
+ "group_test": {
+  "wiki": {
+   "n_groups": 48,
+   "spearman": 0.7987407729049066,
+   "monotonic_top_vs_bottom": true,
+   "per_band_true_median": {
+    "0": 0.25294744968414307,
+    "1": 0.04395105317234993,
+    "2": 0.007765213493257761,
+    "3": 0.0022962589282542467,
+    "4": 0.0012920101871713996,
+    "5": 0.0004051029682159424
+   },
+   "n_true_negative": 3,
+   "band_rank_spearman_diagnostic": 0.7903821102909249,
+   "group_overlap": {
+    "n_groups": 48,
+    "distinct_units": 2471,
+    "units_in_more_than_one_group": 241,
+    "max_unit_multiplicity": 8,
+    "pairwise_jaccard_max": 0.6623376623376623,
+    "pairwise_jaccard_mean": 0.015972843568873255,
+    "pairs_sharing_units": 90
+   }
+  },
+  "python": {
+   "n_groups": 48,
+   "spearman": 0.8976335214937038,
+   "monotonic_top_vs_bottom": true,
+   "per_band_true_median": {
+    "0": 0.33225440979003906,
+    "1": 0.04137786850333214,
+    "2": 0.008091012947261333,
+    "3": 0.0009722660179249942,
+    "4": 0.0003012667002622038,
+    "5": 0.0003310640749987215
+   },
+   "n_true_negative": 1,
+   "band_rank_spearman_diagnostic": 0.9042553191489363,
+   "group_overlap": {
+    "n_groups": 48,
+    "distinct_units": 2461,
+    "units_in_more_than_one_group": 243,
+    "max_unit_multiplicity": 8,
+    "pairwise_jaccard_max": 0.6410256410256411,
+    "pairwise_jaccard_mean": 0.01637904276418289,
+    "pairs_sharing_units": 87
+   }
+  },
+  "biomed": {
+   "n_groups": 48,
+   "spearman": 0.9523447676943118,
+   "monotonic_top_vs_bottom": true,
+   "per_band_true_median": {
+    "0": 0.2644558250904083,
+    "1": 0.037242550402879715,
+    "2": 0.009970729239284992,
+    "3": 0.0020615707617253065,
+    "4": 0.001377041102387011,
+    "5": 0.0006333589553833008
+   },
+   "n_true_negative": 0,
+   "band_rank_spearman_diagnostic": 0.9488710377768127,
+   "group_overlap": {
+    "n_groups": 48,
+    "distinct_units": 2474,
+    "units_in_more_than_one_group": 235,
+    "max_unit_multiplicity": 8,
+    "pairwise_jaccard_max": 0.6623376623376623,
+    "pairwise_jaccard_mean": 0.016258113550770788,
+    "pairs_sharing_units": 91
+   }
+  }
+ },
+ "secondary_diagnostic": {
+  "wiki": {
+   "n_groups": 12,
+   "group_size": 512,
+   "spearman": 0.9720279720279721,
+   "per_window_true_median": {
+    "0": 0.5166824460029602,
+    "1": 0.03952835872769356,
+    "2": 0.02290271781384945,
+    "3": 0.014688749797642231,
+    "4": 0.010288615711033344,
+    "5": 0.0045510828495025635
+   },
+   "status": "preregistered diagnostic; reported, never gated; status fixed before execution",
+   "group_overlap": {
+    "n_groups": 12,
+    "distinct_units": 5721,
+    "units_in_more_than_one_group": 423,
+    "max_unit_multiplicity": 2,
+    "pairwise_jaccard_max": 0.4143646408839779,
+    "pairwise_jaccard_mean": 0.00819240848785904,
+    "pairs_sharing_units": 6
+   }
+  },
+  "python": {
+   "n_groups": 12,
+   "group_size": 512,
+   "spearman": 0.9440559440559443,
+   "per_window_true_median": {
+    "0": 0.7594871520996094,
+    "1": 0.058753203600645065,
+    "2": 0.024263182654976845,
+    "3": 0.005295222159475088,
+    "4": 0.0036023606080561876,
+    "5": 0.0030938785057514906
+   },
+   "status": "preregistered diagnostic; reported, never gated; status fixed before execution",
+   "group_overlap": {
+    "n_groups": 12,
+    "distinct_units": 5734,
+    "units_in_more_than_one_group": 410,
+    "max_unit_multiplicity": 2,
+    "pairwise_jaccard_max": 0.3969986357435198,
+    "pairwise_jaccard_mean": 0.007872964818572142,
+    "pairs_sharing_units": 6
+   }
+  },
+  "biomed": {
+   "n_groups": 12,
+   "group_size": 512,
+   "spearman": 0.9860139860139862,
+   "per_window_true_median": {
+    "0": 0.5926787853240967,
+    "1": 0.06999517977237701,
+    "2": 0.016434377059340477,
+    "3": 0.011220072396099567,
+    "4": 0.00649366294965148,
+    "5": 0.0036481767892837524
+   },
+   "status": "preregistered diagnostic; reported, never gated; status fixed before execution",
+   "group_overlap": {
+    "n_groups": 12,
+    "distinct_units": 5738,
+    "units_in_more_than_one_group": 406,
+    "max_unit_multiplicity": 2,
+    "pairwise_jaccard_max": 0.39319727891156464,
+    "pairwise_jaccard_mean": 0.007761478300974003,
+    "pairs_sharing_units": 6
+   }
+  }
+ },
+ "verdict": {
+  "scorer_accepted": false,
+  "scorer_rejected": true,
+  "scope": "A pass establishes aggregate group-level predictive validity of the unsigned production score for 64-unit MLP groups on these corpora. It does not establish per-unit ranking, optimal 25%/50% set selection, or 896-unit (25%-per-layer) selection behaviour. Separation gate: primary 64-unit groups only, per corpus, every top-band true effect strictly greater than every bottom-band true effect; ties fail. 512-unit groups and band-rank Spearman are diagnostics, never gates."
+ }
+}

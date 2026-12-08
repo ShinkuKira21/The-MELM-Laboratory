@@ -1,0 +1,32 @@
+# NGS architecture and evidence
+
+## Qwen4 implementation
+
+In Qwen4-35B-A3B, recent token IDs address a learned table through bigram and trigram hashes. The deployed GGUF uses eight hash heads for each n-gram length. Each head addresses roughly 10 million buckets and fetches a 128-value row. The 16 rows form a 2,048-value input. The second decoder layer projects the gathered values, gates their contribution using the hidden state, and adds the gated signal and a causal convolution to the residual stream. The table gather and the learned operations that interpret its output are distinct. The model's MTP head and runtime n-gram speculative decoding are separate from this forward-pass mechanism. [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) · [Qwen4 configuration](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json) · [llama.cpp forward graph](https://raw.githubusercontent.com/ggml-org/llama.cpp/master/src/models/qwen4exp.cpp) · [Speculative decoding documentation](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md)
+
+The backbone has 40 layers with 256 routed experts per layer, eight selected per token, and one shared expert. Expert input width is 2,048 and intermediate width is 512. The lookup injection precedes the attention and feed-forward blocks at its layer. Consequently, the lookup can affect router scores, selected IDs, weighting, the inputs to the same experts, and shared processing. The graph verifies these possible paths. It supplies no measurement of a specific memory-to-expert dependency. [Qwen4 model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) · [llama.cpp forward graph](https://raw.githubusercontent.com/ggml-org/llama.cpp/master/src/models/qwen4exp.cpp)
+
+In the inspected AgentIShip logs, the Unsloth GGUF reports the lookup layer as zero-based index 1 and identifies routed and shared weights separately. The table was placed in a CPU buffer in the tuned profile. That is existing evidence for placement, independent of the NGS hypothesis. Packed expert weights have an expert axis, which enables execution or transfer of a slice within the backbone. A physically reduced artifact would need consistent router rows, expert mappings, quantization metadata, and backend support. A memory package likewise needs stable bucket identity or an explicit mapping to its physical rows. [Unsloth GGUF card](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) · [GGUF converter](https://github.com/ggml-org/llama.cpp/blob/master/conversion/qwen4exp.py) · [llama.cpp expert cache](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md)
+
+## From addresses to subject dependencies
+
+- **Addresses expose lexical access.** Exact local token sequences generally select the same buckets. A row can be frequent in programming because of syntax or formatting. Different sequences can collide in one head's bucket. Other heads, surrounding context, and the gate can distinguish how a retrieved row is used.
+- **Expert identity belongs to a layer.** The same index in two different layers identifies different weights. A subject dependency may span experts across several layers. The same expert can still serve multiple subjects.
+- **The shared core remains active.** Embeddings, output weights, attention, recurrent processing, gated residuals, routers, shared experts, and PLE projections provide the initial common backbone. Frequently reused routed experts or rows may also belong in a common pool. A useful shared core can retain subject knowledge. The package must demonstrate additional capability with the core frozen.
+- **A causal path can cross package boundaries.** Recovery could depend on diffusely shared components, and a package could require much of the original model. Subject-associated traces and causal recovery are intermediate findings. Physical packaging, retained quality, and actual resident bytes are separate validation steps.
+
+## Comparison with earlier research
+
+The formal MELM Step 0 v1–v3 experiments targeted the text decoder of **Qwen/Qwen3.5-0.8B**, revision `2fc06364715b967f1860aea9cf38778875588b17`. Dense **Qwen3.8-27B** was the larger extraction candidate and an AgentIShip deployment model. The v3 wiki Spearman result was **0.7987** against the registered **0.80** threshold. The Taylor family was closed for the tested checkpoint under that protocol. The four-lane synthesis carries forward discovery, causal validation, executable modularity and measured VRAM savings as separate requirements. [Frozen protocol](../../scalpel-feasibility/04-step0-protocol.md) · [Frozen v3 results](../../scalpel-feasibility/09-step0-v3-results.md) · [Four-lane synthesis](../../scalpel-feasibility/program/synthesis-01-lanes-A-B-C-D.md)
+
+Earlier Qwen3.5-35B-A3B already had native MoE with the same routed expert counts, and Qwen3.8-Flash-Next already combined MoE with learned n-gram memory. Qwen4-35B-A3B makes that combination available in a smaller checkpoint with local deployment evidence. [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B) · [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)
+
+| Prior work | Relevance to NGS |
+| --- | --- |
+| [Engram](https://arxiv.org/abs/2601.07372) and [SCONE](https://arxiv.org/abs/2502.01637) | Demonstrate learned n-gram memory as a modeling mechanism and motivate an addressable lookup surface. |
+| [OpenMoE](https://arxiv.org/abs/2402.01739) | Documents strong token-ID effects on routing, motivating matched lexical controls. |
+| [Activation patching](https://arxiv.org/abs/2309.16042) and [expert-aware causal tracing](https://arxiv.org/abs/2606.03780) | Provide methods for separating activation effects from route changes. The expert-aware study intervened on token embeddings in other MoE models. |
+| [REAP](https://arxiv.org/abs/2510.13999) and [domain-conditioned pruning](https://arxiv.org/abs/2612.01722) | Supply generic and subject-conditioned expert-selection controls. |
+| [DoMoE](https://ijcai.org/proceedings/2026/657) | Supplies a domain-aware offloading precedent for any later runtime comparison. |
+
+Google AI Mode helped discover public leads in the earlier assessment. A source-grounded Z.ai prompt suggested plausible donor controls and crossing memory patches with route swaps. The architecture and literature claims above come from the linked primary sources and existing local records.

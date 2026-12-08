@@ -1,0 +1,32 @@
+{
+  "version": "step0-v2",
+  "proposal": "documentation/scalpel-feasibility/06-step0-v2-proposal.md",
+  "v1_root": "artifacts/run",
+  "validation": {
+    "corpora": ["wiki", "python"],
+    "subset": "score_0",
+    "n_seq": 24,
+    "bands": [0.0, 0.001, 0.01, 0.05, 0.25, 0.5, 1.0],
+    "units_per_band": 25,
+    "n_groups": 40,
+    "group_size": 64,
+    "unit_kind": "mlp"
+  },
+  "vocab": {
+    "fracs": [0.25, 0.5],
+    "scopes": ["all", "mlp"],
+    "eval_n_seq": 128,
+    "eval_on": ["own", "wiki"]
+  },
+  "criteria": {
+    "v1_min_reliability": 0.6,
+    "v2_min_spearman": 0.8,
+    "v1_accept_disattenuated": 0.7,
+    "v1_caveat_disattenuated": 0.5,
+    "c1_vocab_ratio": 0.8,
+    "c1_frac": 0.25,
+    "c2_vocab_only_ratio": 0.98,
+    "c2_computation_ratio": 0.9,
+    "c2_domains_needed": 2
+  }
+}

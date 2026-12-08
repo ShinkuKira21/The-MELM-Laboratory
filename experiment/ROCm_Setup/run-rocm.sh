@@ -23,7 +23,7 @@ if docker ps -a --format '{{.Names}}' | grep -q "^$CONTAINER_NAME$"; then
     fi
 else
     echo "❌ No container found. Please run setup-rocm.sh first."
-    exit 1
+    return 1 2>/dev/null || exit 1
 fi
 
 # ----------------------------------------
@@ -66,7 +66,7 @@ echo "========================================================"
 # ----------------------------------------
 # Optional: Quick GPU test
 # ----------------------------------------
-if [ "$1" == "--test" ]; then
+if [ "${1:-}" == "--test" ]; then
     echo ""
     echo "🧪 Running quick GPU test..."
     rocm-python -c "

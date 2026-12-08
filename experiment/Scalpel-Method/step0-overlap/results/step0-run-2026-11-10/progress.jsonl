@@ -1,0 +1,52 @@
+{"stage": "scores", "event": "start", "time": "2026-11-10T16:50:24"}
+{"stage": "scores", "event": "ref_means_saved", "time": "2026-11-10T17:11:42"}
+{"stage": "scores", "event": "saved", "file": "python.score_0.pt", "time": "2026-11-10T17:24:21"}
+{"stage": "scores", "event": "saved", "file": "python.score_0.shuf.pt", "time": "2026-11-10T17:37:00"}
+{"stage": "scores", "event": "saved", "file": "python.score_1.pt", "time": "2026-11-10T17:50:15"}
+{"stage": "scores", "event": "saved", "file": "python.score_1.shuf.pt", "time": "2026-11-10T18:03:52"}
+{"stage": "scores", "event": "saved", "file": "python.score_2.pt", "time": "2026-11-10T18:17:21"}
+{"stage": "scores", "event": "saved", "file": "python.score_3.pt", "time": "2026-11-10T18:30:43"}
+{"stage": "scores", "event": "saved", "file": "python.score_4.pt", "time": "2026-11-10T18:44:10"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_0.pt", "time": "2026-11-10T18:57:27"}
+{"stage": "scores", "event": "start", "time": "2026-11-10T20:50:29"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_0.shuf.pt", "time": "2026-11-10T21:03:13"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_1.pt", "time": "2026-11-10T21:14:30"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_1.shuf.pt", "time": "2026-11-10T21:27:34"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_2.pt", "time": "2026-11-10T21:44:44"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_3.pt", "time": "2026-11-10T21:59:37"}
+{"stage": "scores", "event": "saved", "file": "javascript.score_4.pt", "time": "2026-11-10T22:14:10"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_0.pt", "time": "2026-11-10T22:28:57"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_0.shuf.pt", "time": "2026-11-10T22:46:16"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_1.pt", "time": "2026-11-10T22:59:46"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_1.shuf.pt", "time": "2026-11-10T23:13:14"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_2.pt", "time": "2026-11-10T23:26:41"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_3.pt", "time": "2026-11-10T23:40:13"}
+{"stage": "scores", "event": "saved", "file": "biomed.score_4.pt", "time": "2026-11-10T23:53:58"}
+{"stage": "scores", "event": "saved", "file": "maths.score_0.pt", "time": "2026-11-11T00:07:55"}
+{"stage": "scores", "event": "saved", "file": "maths.score_0.shuf.pt", "time": "2026-11-11T00:21:51"}
+{"stage": "scores", "event": "saved", "file": "maths.score_1.pt", "time": "2026-11-11T00:35:44"}
+{"stage": "scores", "event": "saved", "file": "maths.score_1.shuf.pt", "time": "2026-11-11T00:49:33"}
+{"stage": "scores", "event": "saved", "file": "maths.score_2.pt", "time": "2026-11-11T01:03:12"}
+{"stage": "scores", "event": "saved", "file": "maths.score_3.pt", "time": "2026-11-11T01:16:22"}
+{"stage": "scores", "event": "saved", "file": "maths.score_4.pt", "time": "2026-11-11T01:31:02"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_0.pt", "time": "2026-11-11T01:45:39"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_0.shuf.pt", "time": "2026-11-11T02:00:31"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_1.pt", "time": "2026-11-11T02:15:35"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_1.shuf.pt", "time": "2026-11-11T02:30:21"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_2.pt", "time": "2026-11-11T02:44:33"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_3.pt", "time": "2026-11-11T02:58:31"}
+{"stage": "scores", "event": "saved", "file": "wiki.score_4.pt", "time": "2026-11-11T03:12:36"}
+{"stage": "scores", "event": "done", "time": "2026-11-11T03:12:38"}
+{"stage": "rerun", "event": "start", "time": "2026-11-11T03:13:12"}
+{"stage": "rerun", "event": "saved", "file": "python.score_0.pt", "time": "2026-11-11T03:26:48"}
+{"stage": "rerun", "event": "saved", "file": "javascript.score_0.pt", "time": "2026-11-11T03:40:29"}
+{"stage": "rerun", "event": "saved", "file": "biomed.score_0.pt", "time": "2026-11-11T03:54:30"}
+{"stage": "rerun", "event": "saved", "file": "maths.score_0.pt", "time": "2026-11-11T04:07:52"}
+{"stage": "rerun", "event": "saved", "file": "wiki.score_0.pt", "time": "2026-11-11T04:21:09"}
+{"stage": "rerun", "event": "done", "time": "2026-11-11T04:21:11"}
+{"stage": "validate", "event": "start", "time": "2026-11-11T04:21:17"}
+{"stage": "validate", "event": "corpus_done", "corpus": "wiki", "time": "2026-11-11T05:16:36"}
+{"stage": "validate", "event": "corpus_done", "corpus": "python", "time": "2026-11-11T06:00:11"}
+{"stage": "validate", "event": "done", "time": "2026-11-11T06:00:13"}
+{"stage": "mask_eval", "event": "start", "time": "2026-11-11T06:00:20"}
+{"stage": "mask_eval", "event": "done", "time": "2026-11-11T08:06:44"}

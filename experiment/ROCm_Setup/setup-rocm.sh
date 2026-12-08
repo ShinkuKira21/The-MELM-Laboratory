@@ -1,214 +1,321 @@
 #!/usr/bin/env bash
 
-# run with source ./setup-rocm
-
 # ----------------------------------------
 # Config
 # ----------------------------------------
-PROJECT_NAME=$(basename "$(dirname "$PWD")") 
+PROJECT_NAME=$(basename "$(dirname "$PWD")")
 CONTAINER_NAME="rocm-$PROJECT_NAME"
 
 HOST_WORKSPACE=$(pwd)
 
-if [ -e "$HOME/.docker/config.json" ] && [ ! -r "$HOME/.docker/config.json" ]; then
-  export DOCKER_CONFIG="$HOST_WORKSPACE/.docker_config"
-  mkdir -p "$DOCKER_CONFIG"
-fi
-
 PIP_CACHE_VOL="rocm-pip-cache"
 HF_CACHE_VOL="rocm-hf-cache"
+
+# Fix docker config permission noise. Use a project-local Docker config whenever
+# the default config exists but may not be readable by this user/session.
+if [ -z "${DOCKER_CONFIG:-}" ] && [ -e "$HOME/.docker/config.json" ]; then
+  export DOCKER_CONFIG="$HOST_WORKSPACE/.docker_config"
+  mkdir -p "$DOCKER_CONFIG"
+  printf '{}\n' > "$DOCKER_CONFIG/config.json"
+fi
 
 docker volume create "$PIP_CACHE_VOL" >/dev/null
 docker volume create "$HF_CACHE_VOL" >/dev/null
 
-# 1. Stop and remove old container
-echo "🧹 Cleaning up old container..."
-docker stop "$CONTAINER_NAME" 2>/dev/null && docker rm "$CONTAINER_NAME" 2>/dev/null
+# ----------------------------------------
+# Clean old container
+# ----------------------------------------
+echo "🧹 Cleaning old container..."
+docker stop "$CONTAINER_NAME" 2>/dev/null || true
+docker rm "$CONTAINER_NAME" 2>/dev/null || true
 
-# 2. Start container
-# FIX: Removed global -e HSA_OVERRIDE_GFX_VERSION to prevent CPU/iGPU detection
-echo "🚀 Starting ROCm 7.1.1 container ($CONTAINER_NAME) for Radeon RX 9070XT..."
+# ----------------------------------------
+# Start container
+# ----------------------------------------
+echo "🚀 Starting ROCm container..."
 docker run -d \
   --name "$CONTAINER_NAME" \
+  --cpuset-cpus=0-15 \
   --device=/dev/kfd \
   --device=/dev/dri \
   --group-add=video \
   --group-add=render \
   --ipc=host \
-  --network=host \
+  -p 127.0.0.1:8888:8888 \
+  -p 127.0.0.1:8000:8000 \
   -v "$HOST_WORKSPACE":/workspace \
   -v "$PIP_CACHE_VOL":/root/.cache/pip \
   -v "$HF_CACHE_VOL":/root/.cache/huggingface \
+  -v /mnt/ext_drives/M2Drive/.docker/volumes/rocm-hf-cache:/mnt/ext_drives/M2Drive/.docker/volumes/rocm-hf-cache \
+  -v /mnt/ext_drives/ExternalStorage/.docker/volumes/rocm-hf-cache:/mnt/ext_drives/ExternalStorage/.docker/volumes/rocm-hf-cache \
   -w /workspace \
   rocm/dev-ubuntu-24.04:7.1.1-complete \
   sleep infinity
 
-# Wait for container to be ready
 sleep 3
 
-# 3. Install Python 3.10 and create virtual environment INSIDE CONTAINER (not in mounted volume)
-echo "🐍 Setting up Python 3.10 virtual environment inside container..."
+# ----------------------------------------
+# Install Python (clean, no PPA)
+# ----------------------------------------
+echo "🐍 Setting up Python venv..."
+
 docker exec "$CONTAINER_NAME" bash -c "
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
 apt update &&
-apt install -y software-properties-common &&
-add-apt-repository -y ppa:deadsnakes/ppa &&
-apt update &&
-apt install -y python3.10 python3.10-venv python3.10-dev &&
-# Create venv in container's root, NOT in mounted workspace
-python3.10 -m venv /opt/rocm-venv &&
-# Upgrade pip using the venv's Python
+apt install -y --no-install-recommends \
+  python3 \
+  python3-venv \
+  python3-dev \
+  python3-pip \
+  build-essential \
+  cmake \
+  git &&
+
+python3 -m venv /opt/rocm-venv &&
+
 /opt/rocm-venv/bin/python -m pip install --upgrade pip setuptools wheel
 "
 
-# 4. Install PyTorch ROCm - USING ROCm 7.1 INDEX
-echo "📦 Installing PyTorch ROCm (from ROCm 7.1 index)..."
+# ----------------------------------------
+# Install PyTorch ROCm (cached + optimized)
+# ----------------------------------------
+echo "📦 Installing PyTorch ROCm..."
+
 docker exec "$CONTAINER_NAME" bash -c "
-export PATH=/opt/rocm-venv/bin:\$PATH &&
-# First, uninstall any existing torch
-pip uninstall -y torch torchvision torchaudio 2>/dev/null || true &&
-# Install from ROCm 7.1 index (version 2.10.0+rocm7.1)
+set -euo pipefail
+export PATH=/opt/rocm-venv/bin:\$PATH
 export PIP_CACHE_DIR=/root/.cache/pip
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm7.1
+
+pip config set global.cache-dir /root/.cache/pip
+pip config set global.disable-pip-version-check true
+
+pip uninstall -y torch torchvision torchaudio 2>/dev/null || true
+
+pip download torch torchvision torchaudio \
+  --index-url https://download.pytorch.org/whl/rocm7.1 \
+  -d /root/.cache/pip || true
+
+pip install --prefer-binary --no-input --progress-bar off \
+  torch torchvision torchaudio \
+  --index-url https://download.pytorch.org/whl/rocm7.1
 "
 
-# 4.1 FIX: Create Python wrapper to apply GFX override ONLY to Python
-echo "🔧 Creating Python wrapper with targeted GFX override..."
+# ----------------------------------------
+# Install llama-cpp-python with ROCm support - FIXED!
+# ----------------------------------------
+echo "🦙 Installing llama-cpp-python with ROCm HIP support..."
+
 docker exec "$CONTAINER_NAME" bash -c "
+set -euo pipefail
+export PATH=/opt/rocm-venv/bin:\$PATH
+export PIP_CACHE_DIR=/root/.cache/pip
+
+# ===== CRITICAL: ROCm 7.x uses /opt/rocm, not /opt/rocm/hip =====
+export ROCM_PATH=/opt/rocm
+export HIP_PATH=/opt/rocm
+export HSA_OVERRIDE_GFX_VERSION=12.0.0
+export CMAKE_PREFIX_PATH=/opt/rocm
+
+# Install dependencies for llama-cpp
+apt install -y --no-install-recommends \
+  rocm-dev \
+  rocm-libs \
+  hipblas \
+  hipsparse \
+  rocblas \
+  ninja-build \
+  pkg-config
+
+# Uninstall any existing version
+/opt/rocm-venv/bin/pip uninstall -y llama-cpp-python 2>/dev/null || true
+
+# ===== FIX: Use HIP_ROOT_DIR and correct HIP path =====
+FORCE_CMAKE=1 \
+CMAKE_ARGS=\"-DGGML_HIP=ON -DGGML_HIPBLAS=ON -DGGML_HIP_GRAPHS=OFF -DGGML_CUDA_GRAPHS=OFF -DCMAKE_C_COMPILER=/opt/rocm/bin/amdclang -DCMAKE_CXX_COMPILER=/opt/rocm/bin/amdclang++ -DAMDGPU_TARGETS=gfx1201 -DHIP_ROOT_DIR=/opt/rocm -DROCM_ROOT_DIR=/opt/rocm\" \
+/opt/rocm-venv/bin/pip install --force-reinstall --no-cache-dir --no-binary llama-cpp-python --no-input --progress-bar off \
+  llama-cpp-python
+
+# Verify installation
+/opt/rocm-venv/bin/python -c \"
+import llama_cpp
+from llama_cpp import llama_cpp as lib
+print('✅ llama-cpp-python installed successfully')
+if hasattr(lib, 'llama_supports_gpu_offload'):
+    print('llama.cpp GPU offload support:', bool(lib.llama_supports_gpu_offload()))
+\"
+
+# Test GPU detection
+/opt/rocm-venv/bin/python -c \"
+import torch
+print(f'PyTorch GPU: {torch.cuda.is_available()}')
+if torch.cuda.is_available():
+    print(f'GPU: {torch.cuda.get_device_name(0)}')
+\"
+"
+
+# ----------------------------------------
+# Install additional Python packages for LLM work
+# ----------------------------------------
+echo "📦 Installing additional Python packages..."
+
+docker exec "$CONTAINER_NAME" bash -c "
+set -euo pipefail
+export PATH=/opt/rocm-venv/bin:\$PATH
+export PIP_CACHE_DIR=/root/.cache/pip
+
+pip install --prefer-binary --no-input --progress-bar off \
+  transformers \
+  accelerate \
+  bitsandbytes \
+  sentencepiece \
+  tokenizers \
+  huggingface-hub \
+  datasets \
+  python-dotenv \
+  scipy \
+  protobuf
+"
+
+# ----------------------------------------
+# Python wrapper (FIXED NAME)
+# ----------------------------------------
+echo "🔧 Creating ROCm Python wrapper..."
+
+docker exec "$CONTAINER_NAME" bash -c "
+set -euo pipefail
 cat > /opt/rocm-venv/bin/python_wrapper.sh << 'EOF'
-#!/bin/bash
+#!/usr/bin/env bash
 
-# RDNA4 override
-export HSA_OVERRIDE_GFX_VERSION=12.0.1
+# RDNA override (updated for RX 9070 XT)
+export HSA_OVERRIDE_GFX_VERSION=12.0.0
 
-# Stability fixes
-export HSA_ENABLE_SDMA=0
-export HSA_ENABLE_CWSR=0
-export GPU_MAX_HW_QUEUES=1
-export AMD_SERIALIZE_KERNEL=3
-
-# Hide non-GPU "agents" ROCm may expose (e.g., CPU showing up as an extra device).
-# Allow overrides if you set HIP_VISIBLE_DEVICES/ROCR_VISIBLE_DEVICES before calling rocm-python.
+# Ensure GPU selection
 if [ -z \"\${HIP_VISIBLE_DEVICES:-}\" ] && [ -z \"\${ROCR_VISIBLE_DEVICES:-}\" ]; then
-  export HIP_VISIBLE_DEVICES=0
   export ROCR_VISIBLE_DEVICES=0
 fi
 
-# Prevent VRAM fragmentation
-# (Allow overrides: set PYTORCH_HIP_ALLOC_CONF before calling rocm-python.)
+# Memory tuning
 if [ -z \"\${PYTORCH_HIP_ALLOC_CONF:-}\" ]; then
-  # NOTE: Some PyTorch ROCm builds warn that expandable_segments is unsupported on HIP.
-  export PYTORCH_HIP_ALLOC_CONF="garbage_collection_threshold:0.6,max_split_size_mb:128,expandable_segments:True"
+  export PYTORCH_HIP_ALLOC_CONF=\"garbage_collection_threshold:0.6,max_split_size_mb:128\"
 fi
+
+# ROCm paths for llama-cpp
+export ROCM_PATH=/opt/rocm
+export HIP_PATH=/opt/rocm
+
+# Runtime belt-and-suspenders; llama.cpp HIP graphs are disabled at build time above.
+export GGML_CUDA_GRAPHS=0
+export GGML_HIP_GRAPHS=0
 
 exec /opt/rocm-venv/bin/python \"\$@\"
 EOF
+
 chmod +x /opt/rocm-venv/bin/python_wrapper.sh
 "
 
-# 5. Install remaining requirements
-echo "📦 Installing remaining Python packages..."
+# ----------------------------------------
+# Install useful Python libs
+# ----------------------------------------
+echo "📦 Installing Python packages..."
+
 docker exec "$CONTAINER_NAME" bash -c "
-export PATH=/opt/rocm-venv/bin:\$PATH && export PIP_CACHE_DIR=/root/.cache/pip &&
-pip install numpy==1.26.4 pandas==2.2.3 tqdm==4.66.5 psutil==6.1.0 scipy==1.11.4 scikit-learn==1.4.2 matplotlib==3.9.0 jupyter==1.1.1 ipykernel==6.29.5
+set -euo pipefail
+export PATH=/opt/rocm-venv/bin:\$PATH
+export PIP_CACHE_DIR=/root/.cache/pip
+
+pip install --prefer-binary --no-input --progress-bar off \
+  numpy pandas tqdm psutil scipy scikit-learn matplotlib \
+  jupyter ipykernel
 "
 
-# 6. Create helper aliases
-echo "📝 Creating aliases..."
+# ----------------------------------------
+# Temporary aliases (UNCHANGED STRUCTURE)
+# ----------------------------------------
+echo "🔧 Setting up temporary aliases for this session..."
 
-
-# 7. Set up aliases properly in current session and bashrc
-echo "🔧 Setting up aliases in current session and bashrc..."
-
-# Set up aliases in current session (temporary)
 alias rocm-python="docker exec -it -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/python_wrapper.sh"
 alias rocm-jupyter="docker exec -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/python_wrapper.sh -m jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password=''"
 alias rocm-pip="docker exec -w /workspace $CONTAINER_NAME /opt/rocm-venv/bin/pip"
 alias rocm-bash="docker exec -it $CONTAINER_NAME bash"
 
-# Verify aliases
 echo "✅ Aliases set:"
 alias rocm-python 2>/dev/null && echo "  rocm-python ✓" || echo "  rocm-python ✗"
 alias rocm-jupyter 2>/dev/null && echo "  rocm-jupyter ✓" || echo "  rocm-jupyter ✗"
 alias rocm-pip 2>/dev/null && echo "  rocm-pip ✓" || echo "  rocm-pip ✗"
 alias rocm-bash 2>/dev/null && echo "  rocm-bash ✓" || echo "  rocm-bash ✗"
 
-# 9. Test the installation
-# FIX: Using python_wrapper.sh for the test
-echo "🧪 Testing PyTorch installation..."
-docker exec "$CONTAINER_NAME" /opt/rocm-venv/bin/python_wrapper.sh -c "
-import torch
-print(f'✅ PyTorch {torch.__version__} installed successfully')
-print(f'   ROCm available: {torch.cuda.is_available()}')
-print(f'   ROCm version: {getattr(torch.version, \"hip\", \"Not available\")}')
-if torch.cuda.is_available():
-    print(f'   GPU: {torch.cuda.get_device_name(0)}')
-"
+# ----------------------------------------
+# Test PyTorch
+# ----------------------------------------
+echo "🧪 Testing PyTorch..."
 
-# 10. Also test with a simple tensor operation
-# FIX: Using python_wrapper.sh for the test
-echo "🧪 Testing GPU tensor operation..."
-docker exec "$CONTAINER_NAME" /opt/rocm-venv/bin/python_wrapper.sh -c "
+docker exec "$CONTAINER_NAME" /opt/rocm-venv/bin/python_wrapper.sh - << 'EOF'
 import torch
+
+print(f"PyTorch: {torch.__version__}")
+print(f"ROCm available: {torch.cuda.is_available()}")
+
 if torch.cuda.is_available():
+    print(f"GPU: {torch.cuda.get_device_name(0)}")
     x = torch.randn(3,3).cuda()
-    print(f'✅ Successfully created tensor on GPU: {x.device}')
+    print(f"Tensor device: {x.device}")
 else:
-    print('❌ GPU not available')
+    print("❌ GPU not detected")
     exit(1)
-"
-
-# 11. Create a simple test file in current directory (this is fine - it's just a script)
-# Added the memory check logic here too
-cat > test_gpu.py << 'EOF'
-import torch
-print(f"Torch version: {torch.__version__}")
-print(f"CUDA available: {torch.cuda.is_available()}")
-
-if torch.cuda.is_available():
-    count = torch.cuda.device_count()
-    print(f"Detected {count} device(s):")
-    
-    for i in range(count):
-        props = torch.cuda.get_device_properties(i)
-        mem_gb = props.total_memory / 1e9
-        name = props.name
-        
-        print(f"  GPU {i}: {name} ({mem_gb:.2f} GB)")
-        
-        # Logic check: If memory > 25GB, it's likely the CPU/iGPU appearing as a GPU
-        if props.total_memory > 25e9:
-            print(f"  ⚠️  WARNING: Device {i} has >25GB memory. This might be your CPU/iGPU, not the Radeon GPU.")
-        else:
-            print(f"  ✅ Device {i} looks like a dedicated GPU.")
-            
-    # Default to GPU 0 for the test tensor
-    x = torch.randn(3,3).cuda()
-    print(f"\nTest tensor created on: {x.device}")
 EOF
 
-# 12. Final warning about local venv
-echo ""
-echo "⚠️  IMPORTANT: Do NOT activate or use the local venv directory!"
-echo "   The venv/ directory you see is just a mount point from the container."
-echo "   Always use the 'rocm-python' alias to run code in the container."
-echo ""
+# ----------------------------------------
+# Test llama-cpp-python GPU support
+# ----------------------------------------
+echo "🧪 Testing llama-cpp-python GPU support..."
 
-# Print success message
+docker exec "$CONTAINER_NAME" /opt/rocm-venv/bin/python_wrapper.sh - << 'EOF'
+try:
+    import llama_cpp
+    from llama_cpp import llama_cpp as llama_cpp_lib
+    print("✅ llama-cpp-python imported successfully")
+    
+    from llama_cpp import Llama
+    print("✅ Llama class available")
+    if hasattr(llama_cpp_lib, "llama_supports_gpu_offload"):
+        supports_gpu = bool(llama_cpp_lib.llama_supports_gpu_offload())
+        print(f"llama.cpp GPU offload support: {supports_gpu}")
+        if not supports_gpu:
+            raise RuntimeError("llama-cpp-python was installed without GPU offload support")
+    
+    # Check if GPU is available in llama-cpp
+    import torch
+    if torch.cuda.is_available():
+        print(f"✅ GPU available for llama-cpp: {torch.cuda.get_device_name(0)}")
+    else:
+        print("⚠️  No GPU detected for llama-cpp")
+except Exception as e:
+    print(f"❌ llama-cpp-python test failed: {e}")
+    exit(1)
+EOF
+
+# ----------------------------------------
+# Done
+# ----------------------------------------
 echo ""
-echo "========================================================"
-echo "✅ ROCm container for Radeon RX 9070XT (RDNA4) is ready!"
-echo "========================================================"
+echo "========================================"
+echo "✅ CLEAN ROCm ENV READY"
+echo "========================================"
 echo ""
-echo "Commands available NOW in this terminal:"
-echo "  rocm-python script.py  - Run Python script in container"
-echo "  rocm-jupyter           - Start Jupyter notebook"
-echo "  rocm-pip install ...   - Install more packages"
-echo "  rocm-bash              - Enter container interactively"
+echo "Use:"
+echo "  rocm-python script.py"
+echo "  rocm-jupyter"
+echo "  rocm-pip install <pkg>"
+echo "  rocm-bash"
 echo ""
-echo "Test with: rocm-python test_gpu.py"
+echo "Jupyter: http://localhost:8888"
+echo "Model API: http://127.0.0.1:8000"
 echo ""
-echo "Access Jupyter at: http://localhost:8888"
+echo "Installed LLM packages:"
+echo "  - PyTorch ROCm"
+echo "  - llama-cpp-python (ROCm/HIP with gfx1200 support)"
+echo "  - transformers, accelerate, bitsandbytes"
+echo "  - sentencepiece, tokenizers, huggingface-hub, datasets"
 echo ""
-echo "To cleanup later:"
-echo "  docker stop "$CONTAINER_NAME" && docker rm "$CONTAINER_NAME""
-echo "========================================================"

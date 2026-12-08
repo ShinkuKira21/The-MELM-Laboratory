@@ -1,0 +1,54 @@
+{
+  "tokenizer_source": "GGUF vocabulary via pinned llama.cpp llama_tokenize",
+  "template_source": "GGUF embedded default tokenizer.chat_template",
+  "template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+  "template_settings": {
+    "enable_thinking": false,
+    "tools": null,
+    "bos_token": "",
+    "eos_token": ""
+  },
+  "tokenization_flags": {
+    "add_special": true,
+    "parse_special": true
+  },
+  "jinja2": "3.1.6",
+  "vocabulary_size": 248320,
+  "tokenizer_runtime_revision": "8f50b1db9a53059029f35bb6ae0084c01cee7b0b",
+  "template_renderer": "Jinja2 ImmutableSandboxedEnvironment, trim_blocks/lstrip_blocks, generation tag rendered as a scope",
+  "cases": {
+    "short": {
+      "user_message": "Why do leaves change color?",
+      "rendered_source": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nWhy do leaves change color?<|im_end|>\n<|im_start|>assistant\n<think></think>Shorter autumn days slow chlorophyll production and reveal other pigments in the leaves.<|im_end|>\n",
+      "add_generation_prompt": false,
+      "continuation_rule": "tokenize the full embedded-template chat once and split its first 33 IDs at offset 17",
+      "prompt": {
+        "filename": "short_prompt.tokens",
+        "token_count": 17,
+        "sha256": "64382ed4ccbcb93580b776ad99e031e869075b4691fb09b2e0ab163153420b3d"
+      },
+      "continuation": {
+        "filename": "short_decode.tokens",
+        "token_count": 16,
+        "sha256": "229be072891a294bfff3d31273fe4c3049675cb241628326d0ac4c237e4b7bfc"
+      }
+    },
+    "long": {
+      "user_message": "Summarize the following field notes on a coastal wetland. After a night of steady rain, the shallow pools were clear enough to show the submerged stems. An observer recorded two herons beside the wooden bridge and several small birds feeding along the eastern bank. At noon the wind changed direction, and the water level rose gradually near the outer channel. The next morning the path was dry, although the shaded ground remained soft. Closer to the dunes, patches of salt tolerant plants held sand around their roots. The notes distinguish",
+      "rendered_prompt": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nSummarize the following field notes on a coastal wetland. After a night of steady rain, the shallow pools were clear enough to show the submerged stems. An observer recorded two herons beside the wooden bridge and several small birds feeding along the eastern bank. At noon the wind changed direction, and the water level rose gradually near the outer channel. The next morning the path was dry, although the shaded ground remained soft. Closer to the dunes, patches of salt tolerant plants held sand around their roots. The notes distinguish<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "teacher_forced_source_suffix": "The notes describe changing water levels, bird activity, and the condition of paths across the coastal wetland. They distinguish measurements from likely explanations.",
+      "continuation_rule": "first 16 IDs after the verified prompt token prefix",
+      "add_generation_prompt": true,
+      "prompt": {
+        "filename": "long_prompt.tokens",
+        "token_count": 129,
+        "sha256": "9d18ebb22a8ea36a2d4e05f938cfd4a7fcbb56b16648bb369c4000ad3ef4e5e5"
+      },
+      "continuation": {
+        "filename": "long_decode.tokens",
+        "token_count": 16,
+        "sha256": "4fd7338106637d61b3e4a14ad24938dff33908c4b06e60213ba6f1f261d55d12"
+      }
+    }
+  }
+}
