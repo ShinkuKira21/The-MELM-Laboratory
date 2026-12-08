@@ -1,0 +1,10 @@
+{
+  "profile": "host29",
+  "free_gpu_gib": 15.239,
+  "required_free_gpu_gib": 14.25,
+  "available_host_gib": 40.627,
+  "required_host_gib": 36.0,
+  "free_scratch_mib": 30557,
+  "required_scratch_mib": 128,
+  "failures": []
+}
