@@ -1,0 +1,98 @@
+{
+  "scope": "owner_review_one_behavioral_capture",
+  "profile": "host29",
+  "checkpoint_snapshot": "85a51187d937d87d799be9a10fa30732ee31432c",
+  "runtime_revision": "8f50b1db9a53059029f35bb6ae0084c01cee7b0b",
+  "image": "sha256:c6648f6a60470959f5f9c653ce8397d72fc0adda455942b265a5f973c9ee5891",
+  "gpu": {
+    "pci": "0000:03:00.0",
+    "observed_render_node": "/dev/dri/renderD128",
+    "observed_sysfs_unique_id": "7299936e0832e683",
+    "sysfs_path": "/sys/bus/pci/devices/0000:03:00.0"
+  },
+  "shards": [
+    {
+      "filename": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "named_volume_blob_label": "6cb6ebf63dcc1479d41ee709b1c5171719f3e238342108d96d597619e3eb9a6f",
+      "expected_sha256_from_existing_external_snapshot": "5dd9d1b30830d9573649aa1d2d2e5a6533e2f6c8eba27bd6e042c6a2adb50ecb",
+      "size_bytes": 17214963808,
+      "host_source": "/home/skira24/.docker/volumes/rocm-hf-cache/_data/hub/blobs/6c/6cb6ebf63dcc1479d41ee709b1c5171719f3e238342108d96d597619e3eb9a6f",
+      "container_target": "/checkpoint/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "verified_sha256": "5dd9d1b30830d9573649aa1d2d2e5a6533e2f6c8eba27bd6e042c6a2adb50ecb",
+      "verified_local_identity": true
+    },
+    {
+      "filename": "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+      "named_volume_blob_label": "9d2e275bfd591de4bf51adaa908c8c90977877d1fa88918c3b2ebcb648e9aae5",
+      "expected_sha256_from_existing_external_snapshot": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "size_bytes": 11520258240,
+      "host_source": "/home/skira24/.docker/volumes/rocm-hf-cache/_data/hub/blobs/9d/9d2e275bfd591de4bf51adaa908c8c90977877d1fa88918c3b2ebcb648e9aae5",
+      "container_target": "/checkpoint/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+      "verified_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "verified_local_identity": true
+    }
+  ],
+  "files": {
+    "binary": {
+      "worktree_path": "artifacts/phase-b-build/melm-observer",
+      "sha256": "41d0bc2cda1d5b6322151de48eae236beb64ee8a5a2acb21da796076edc9ab2d"
+    },
+    "supervisor": {
+      "worktree_path": "observer/supervise.py",
+      "sha256": "be586647eff5213f3bc571cb22933222c7397b1d2563e0c84f917f3878360cf9"
+    },
+    "library_manifest": {
+      "worktree_path": "observer/pinned-libraries.sha256.json",
+      "sha256": "4e50f7b62e43786feb07abb4ef677b00cbec2bb434c363c19081adf143647dfd"
+    }
+  },
+  "pinned_library_host_directory": "/mnt/ext_drives/Development/Research/AI-ML-DLs/LLMs/AgentIShip/ROCm_Setup/workspaces/_qwen4-llama/site/llama_cpp/lib",
+  "limits": {
+    "max_loads": 1,
+    "max_sequences": 8,
+    "max_gpu_wall_seconds": 900,
+    "max_persisted_mib": 16,
+    "free_vram_gib": 14.25,
+    "device_increment_cap_gib": 14.0,
+    "device_headroom_gib": 0.25,
+    "available_host_ram_gib": 36,
+    "free_scratch_mib": 128
+  },
+  "container_argv_for_review": [
+    "python3",
+    "-B",
+    "/review/supervise.py",
+    "run",
+    "--profile",
+    "host29",
+    "--exclusive-slot",
+    "--device",
+    "/sys/bus/pci/devices/0000:03:00.0",
+    "--binary",
+    "/review/melm-observer",
+    "--output",
+    "/scratch/host29-smoke-01",
+    "--shard1",
+    "/checkpoint/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+    "--shard-sha256",
+    "5dd9d1b30830d9573649aa1d2d2e5a6533e2f6c8eba27bd6e042c6a2adb50ecb",
+    "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+    "--lib-dir",
+    "/libs",
+    "--library-sha256",
+    "/review/pinned-libraries.sha256.json",
+    "--tokens",
+    "/packet/short_prompt.tokens",
+    "/packet/short_decode.tokens",
+    "/packet/long_prompt.tokens",
+    "/packet/long_decode.tokens"
+  ],
+  "checks": {
+    "all_shard_byte_hashes_match_existing_external_snapshot": true,
+    "named_volume_blob_labels_are_not_byte_sha256": true,
+    "exact_shard_readonly_bind_check": "passed",
+    "pinned_library_digests_matching": 5,
+    "pinned_image_cpu_python": "3.12.3",
+    "supervisor_cpu_unit_tests_passed": 5
+  }
+}
